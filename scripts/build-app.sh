@@ -1,17 +1,21 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-CONFIG="debug"
+. scripts/developer-dir.sh
+
 if [ "${1:-}" = "release" ]; then
-    CONFIG="release"
+    set -- -c release --arch arm64 --arch x86_64
+else
+    set -- -c debug
 fi
-swift build -c "$CONFIG" --product Sumika
+swift build "$@" --product Sumika
+BIN=$(swift build "$@" --show-bin-path)
+
 APP="build/Sumika.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp ".build/$CONFIG/Sumika" "$APP/Contents/MacOS/Sumika"
+cp "$BIN/Sumika" "$APP/Contents/MacOS/Sumika"
 cp packaging/Info.plist "$APP/Contents/Info.plist"
 cp packaging/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-printf 'APPL????' > "$APP/Contents/PkgInfo"
-codesign --force --sign - "$APP"
+codesign --force --options runtime --sign - "$APP"
 echo "$APP"

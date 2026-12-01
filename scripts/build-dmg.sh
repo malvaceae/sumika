@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-"$(dirname "$0")/build-app.sh" release
+scripts/build-app.sh release
 
 APP="build/Sumika.app"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
@@ -15,7 +15,6 @@ rm -rf "$STAGING"
 mkdir -p "$STAGING"
 ditto "$APP" "$STAGING/Sumika.app"
 ln -s /Applications "$STAGING/Applications"
-rm -f "$DMG"
-diskutil image create from --format UDZO --volumeName "Sumika" "$STAGING" "$DMG" >/dev/null
+hdiutil create -quiet -ov -volname Sumika -srcfolder "$STAGING" -format UDZO "$DMG"
 rm -rf "$STAGING"
 echo "$DMG"

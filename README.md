@@ -4,7 +4,8 @@
 
 ## 動作環境
 
-- macOS 13以降
+- macOS 14以降
+- Apple siliconとIntelのMac
 
 ## インストール
 
@@ -23,16 +24,20 @@
 | 配置を編集 | 項目を前面に出し、ドラッグで移動・サイズ変更できるようにする |
 | ログイン時に開く | ログイン項目への登録を切り替える |
 
+起動中のSumikaをもう一度開くと、設定画面が開きます。
+
 ### 項目の種類
 
 | 種類 | 内容 |
 | --- | --- |
-| コマンド | シェルコマンドの標準出力をテキストで表示する。フォント、文字サイズ、色、揃えを設定できる |
+| コマンド | シェルコマンドの標準出力をテキストで表示する。フォント、文字色、揃えを設定できる |
 | ローカルHTML | 選んだHTMLファイルを表示する。同じフォルダのCSSやJavaScriptも読み込める |
 | HTMLコマンド | シェルコマンドの標準出力をHTMLとして表示する |
-| SVG URL | httpまたはhttpsのSVGを表示する。表示倍率を設定できる |
+| SVG URL | httpまたはhttpsのSVGを表示する |
 
-どの種類も更新間隔を設定できます (1秒以上)。空にすると起動時に一度だけ読み込みます。読み込みやコマンドの失敗は、設定画面の「状態」に出ます。
+HTMLとSVGを表示する種類は、表示倍率を設定できます。
+
+「定期的に更新する」をオンにすると、設定した間隔 (1秒以上) で読み込み直します。オフの項目は、表示したときと「今すぐ更新」で読み込みます。読み込みやコマンドの失敗は、設定画面の「状態」に出ます。
 
 ### 配置
 
@@ -42,39 +47,43 @@
 
 ## 注意
 
-- コマンドは `/bin/zsh -c` で、確認なしにそのまま実行します。ログインシェルの初期化は行わないため、環境変数の `PATH` などはシェルの設定ではなくシステムの既定値になります。
-- 前回の実行が終わっていないうちに次の更新が来ると、前のプロセスを終了してからやり直します。表示は65536文字までです。
+- コマンドは `/bin/zsh -c` で、確認なしにそのまま実行します。作業フォルダはホームフォルダです。ログインシェルの初期化は行わないため、環境変数の `PATH` などはシェルの設定ではなく、Sumikaを起動したときの値になります。
+- コマンドの実行中に更新や設定の変更があると、実行中のコマンドを止めてからやり直します。止めるときは、そのコマンドが起動したプロセスもまとめて終了します。スリープに入るときも止め、復帰すると読み込み直します。
+- 表示は65536文字までです。
 - App Sandboxは使っていません。コマンドとローカルHTMLは、ログインユーザーの権限でファイルにアクセスできます。信頼できるコマンドとHTMLだけを登録してください。
 - HTMLコマンドの出力はページとして描画され、含まれるスクリプトも実行されます。ローカルファイルへのアクセス権は付けていません。
 
 ## 設定ファイル
 
-設定は `~/Library/Application Support/Sumika/` に置きます。
+設定は `~/Library/Application Support/Sumika/items.json` に保存します。
 
-| ファイル | 内容 |
-| --- | --- |
-| `items.json` | 項目の設定 |
-| `status.json` | 各項目の最後の状態 |
+読めないときは、元のファイルを `items-<日時>.json` として同じフォルダに残し、項目なしで起動します。
 
-`items.json` が読めないときは、元のファイルを `items-<日時>.json` として残し、項目なしで起動します。
+## ログ
+
+失敗はシステムのログに出します。「コンソール」で、サブシステム `app.sumika.Sumika` を指定すると見られます。コマンドの出力やエラーの内容は、非公開の値として記録します。
 
 ## ビルド
 
-Swift 5.9以降のツールチェーン (XcodeまたはCommand Line Tools) が必要です。
+Xcode 16以降が必要です。Swift Packageとして `Package.swift` で管理していて、Xcodeのプロジェクトファイルはありません。
 
 ```sh
-swift test                      # テスト
-scripts/build-app.sh            # build/Sumika.app (debug、アドホック署名)
-scripts/build-app.sh release    # build/Sumika.app (release)
+scripts/test.sh                 # テスト
+scripts/build-app.sh            # build/Sumika.app (debug)
+scripts/build-app.sh release    # build/Sumika.app (release、Universal)
 scripts/build-dmg.sh            # build/distribution/Sumika-<version>-<build>.dmg
 ```
 
+`xcode-select` がCommand Line Toolsを指していても、スクリプトは `/Applications/Xcode.app` を使います。`swift test` などを直接実行するときは `xcode-select` でXcodeを選ぶか、環境変数の `DEVELOPER_DIR` にXcodeを指定してください。
+
 ## 実装メモ
 
-- SwiftとAppKitで書いています。デスクトップに置くウィンドウには、デスクトップアイコンより下のウィンドウレベル、クリックの透過、全Spaceへの参加といった `NSWindow` の指定を使っています。
-- 設定画面もAppKitです。SwiftUIを使うとマクロの展開にXcodeのツールチェーンが要り、Command Line Toolsの `swift build` だけではビルドできなくなるためです。
-- 最低対応のmacOS 13は、ログイン項目に使う `SMAppService` の要件です。
+- Swift 6の言語モードで書いています。
+- 起動とデスクトップのウィンドウはAppKitです。デスクトップアイコンより下のウィンドウレベル、クリックの透過、全Spaceへの参加といった `NSWindow` の指定を使っています。
+- 設定画面はSwiftUIで書いて `NSHostingController` でAppKitのウィンドウに載せています。設定画面とデスクトップのウィンドウは、同じ `@Observable` のモデルを見ています。
+- 最低対応のmacOS 14は、Observationの要件です。
 - HTMLとSVGの表示には `WKWebView` を使っています。
+- コマンドは `posix_spawn` で新しいプロセスグループとして起動し、止めるときはグループごとシグナルを送ります。
 - 普段は `LSUIElement` でメニューバー専用にし、設定ウィンドウを開いているあいだだけ通常のアプリとしてメニューを出します。
 
 ## ライセンス
