@@ -107,7 +107,7 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
             offsetX: 0,
             offsetY: 0,
             width: kind == .localHTML ? 640 : 280,
-            height: kind == .localHTML ? 300 : 120
+            height: kind == .localHTML ? 300 : (kind == .commandHTML ? 160 : 120)
         )
         let order = (items.map(\.order).max() ?? -1) + 1
         let item: DesktopItem
@@ -126,6 +126,17 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
                 fontSize: 24,
                 textColorHex: "#FFFFFF",
                 textAlignment: .left
+            )
+        case .commandHTML:
+            item = DesktopItem(
+                id: UUID(),
+                name: "HTMLコマンド",
+                enabled: true,
+                order: order,
+                kind: kind,
+                placement: placement,
+                refreshInterval: 60,
+                command: ""
             )
         case .localHTML:
             item = DesktopItem(
@@ -283,6 +294,8 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
         }
         let menu = NSMenu()
         menu.delegate = self
+        menu.addItem(menuItem("今すぐ更新", #selector(refreshAll(_:))))
+        menu.addItem(.separator())
         menu.addItem(menuItem("設定…", #selector(openSettings(_:))))
         editMenuItem = menuItem("配置を編集", #selector(toggleEditing(_:)))
         menu.addItem(editMenuItem!)
@@ -315,8 +328,13 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
         openSettings(selecting: items.sorted { $0.order < $1.order }.first?.id)
     }
 
+    @objc func refreshAll(_ sender: Any?) {
+        windows.values.forEach { $0.refreshNow() }
+    }
+
     @objc func addCommand(_ sender: Any?) { _ = add(kind: .command) }
     @objc func addHTML(_ sender: Any?) { _ = add(kind: .localHTML) }
+    @objc func addCommandHTML(_ sender: Any?) { _ = add(kind: .commandHTML) }
     @objc func addSVG(_ sender: Any?) { _ = add(kind: .svgURL) }
 
     @objc func deleteSelectedItem(_ sender: Any?) {

@@ -67,11 +67,11 @@ final class ItemWindowController {
             installContent(for: item)
             if !visible {
                 visible = true
-                if item.kind == .command {
-                    contentKey = item.command ?? ""
+                if item.kind == .command || item.kind == .commandHTML {
+                    contentKey = commandContentKey(item)
                     refresh()
                 }
-            } else if item.kind == .command {
+            } else if item.kind == .command || item.kind == .commandHTML {
                 scheduleCommandReloadIfNeeded()
             }
             window.orderFrontRegardless()
@@ -101,6 +101,8 @@ final class ItemWindowController {
         case .command:
             content = shell
             shell.apply(item)
+        case .commandHTML:
+            content = web()
         case .localHTML, .svgURL:
             content = web()
             web().apply(item)
@@ -149,8 +151,12 @@ final class ItemWindowController {
         return view
     }
 
+    private func commandContentKey(_ item: DesktopItem) -> String {
+        "\(item.kind.rawValue)\n\(item.command ?? "")"
+    }
+
     private func scheduleCommandReloadIfNeeded() {
-        let key = item.command ?? ""
+        let key = commandContentKey(item)
         guard key != contentKey else { return }
         contentKey = key
         reloadWork?.cancel()
@@ -164,7 +170,7 @@ final class ItemWindowController {
     private func refresh() {
         guard item.enabled else { return }
         switch item.kind {
-        case .command:
+        case .command, .commandHTML:
             guard let command = item.command, !command.isEmpty else {
                 noteFailure("コマンドが空です")
                 return
@@ -176,8 +182,12 @@ final class ItemWindowController {
                     guard let self else { return }
                     switch result {
                     case .success(let text):
-                        self.shell.setText(text)
-                        self.noteSuccess()
+                        if self.item.kind == .commandHTML {
+                            self.web().showHTML(text)
+                        } else {
+                            self.shell.setText(text)
+                            self.noteSuccess()
+                        }
                     case .failure(let error):
                         self.noteFailure(error.localizedDescription)
                     }

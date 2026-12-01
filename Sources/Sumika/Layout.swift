@@ -27,8 +27,8 @@ enum PlacementMath {
     static func frame(for placement: Placement, on screen: DisplayRect) -> DisplayRect {
         let screenPoint = anchorPoint(placement.anchor, in: screen)
         let windowPoint = DisplayPoint(
-            x: screenPoint.x + placement.offsetX,
-            y: screenPoint.y + placement.offsetY
+            x: screenPoint.x + placement.offsetX * placement.anchor.inwardHorizontalSign,
+            y: screenPoint.y + placement.offsetY * placement.anchor.inwardVerticalSign
         )
         let width = placement.width
         let height = placement.height
@@ -56,6 +56,28 @@ enum PlacementMath {
         return DisplayRect(x: origin.x, y: origin.y, width: width, height: height)
     }
 
+    /// バージョン 1 のオフセットは、右と上が正だった。画面中央の縦はバージョン 2 まで上が正。
+    static func migrateVersion1(_ item: DesktopItem) -> DesktopItem {
+        var item = item
+        item.placement.offsetX *= item.placement.anchor.inwardHorizontalSign
+        switch item.placement.anchor {
+        case .topLeft, .top, .topRight:
+            item.placement.offsetY = -item.placement.offsetY
+        default:
+            break
+        }
+        return item
+    }
+
+    /// バージョン 2 の画面中央は、上が正だった。
+    static func migrateVersion2(_ item: DesktopItem) -> DesktopItem {
+        var item = item
+        if item.placement.anchor == .center {
+            item.placement.offsetY = -item.placement.offsetY
+        }
+        return item
+    }
+
     static func placement(
         fitting frame: DisplayRect,
         anchor: ScreenAnchor,
@@ -71,8 +93,8 @@ enum PlacementMath {
             displayName: displayName,
             legacyDisplayID: legacyDisplayID,
             anchor: anchor,
-            offsetX: windowPoint.x - screenPoint.x,
-            offsetY: windowPoint.y - screenPoint.y,
+            offsetX: (windowPoint.x - screenPoint.x) * anchor.inwardHorizontalSign,
+            offsetY: (windowPoint.y - screenPoint.y) * anchor.inwardVerticalSign,
             width: frame.width,
             height: frame.height
         )

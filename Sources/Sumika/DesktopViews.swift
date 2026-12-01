@@ -277,13 +277,22 @@ final class WebContentView: NSView, WKNavigationDelegate {
         load(item, token: token)
     }
 
+    func showHTML(_ html: String) {
+        loadToken += 1
+        let token = loadToken
+        item.zoom = 1
+        webView.stopLoading()
+        webView.pageZoom = 1
+        remember(webView.loadHTMLString(html, baseURL: nil), token: token)
+    }
+
     private func contentKey(_ item: DesktopItem) -> String {
         switch item.kind {
         case .localHTML:
             return "html:\(item.htmlPath ?? "")"
         case .svgURL:
             return "svg:\(item.remoteURL ?? "")"
-        case .command:
+        case .command, .commandHTML:
             return ""
         }
     }
@@ -311,7 +320,7 @@ final class WebContentView: NSView, WKNavigationDelegate {
                 return
             }
             remember(webView.load(URLRequest(url: url)), token: token)
-        case .command:
+        case .command, .commandHTML:
             break
         }
     }

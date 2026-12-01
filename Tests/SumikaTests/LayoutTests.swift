@@ -22,11 +22,11 @@ struct LayoutTests {
             legacyDisplayID: nil,
             anchor: .topLeft,
             offsetX: -15,
-            offsetY: -30,
+            offsetY: 30,
             width: 640,
             height: 300
         )
-        expectRect(PlacementMath.frame(for: center, on: builtIn), DisplayRect(x: 560, y: 405, width: 320, height: 150))
+        expectRect(PlacementMath.frame(for: center, on: builtIn), DisplayRect(x: 560, y: 345, width: 320, height: 150))
         expectRect(PlacementMath.frame(for: topLeft, on: builtIn), DisplayRect(x: -15, y: 570, width: 640, height: 300))
     }
 
@@ -49,7 +49,7 @@ struct LayoutTests {
             displayName: "外部",
             legacyDisplayID: nil,
             anchor: .bottomRight,
-            offsetX: -5,
+            offsetX: 5,
             offsetY: 70,
             width: 400,
             height: 200
@@ -87,7 +87,7 @@ struct LayoutTests {
                 displayName: "外付け",
                 legacyDisplayID: 9,
                 anchor: .bottomRight,
-                offsetX: -5,
+                offsetX: 5,
                 offsetY: 70,
                 width: 400,
                 height: 200
@@ -113,7 +113,7 @@ struct LayoutTests {
             displayName: "外付けディスプレイ",
             legacyDisplayID: nil,
             anchor: .bottomRight,
-            offsetX: -5,
+            offsetX: 5,
             offsetY: 70,
             width: 400,
             height: 200
@@ -153,7 +153,7 @@ struct LayoutTests {
             displayName: "外付け",
             legacyDisplayID: 4,
             anchor: .bottomRight,
-            offsetX: -5,
+            offsetX: 5,
             offsetY: 70,
             width: 400,
             height: 200

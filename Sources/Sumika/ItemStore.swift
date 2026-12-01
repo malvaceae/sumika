@@ -17,10 +17,22 @@ struct ItemStore {
     func load() throws -> [DesktopItem] {
         let data = try Data(contentsOf: fileURL)
         let document = try Self.decoder.decode(ItemDocument.self, from: data)
-        guard document.version == 1 else {
+        switch document.version {
+        case 3:
+            return document.items
+        case 2:
+            let items = document.items.map(PlacementMath.migrateVersion2)
+            try save(items)
+            return items
+        case 1:
+            let items = document.items
+                .map(PlacementMath.migrateVersion1)
+                .map(PlacementMath.migrateVersion2)
+            try save(items)
+            return items
+        default:
             throw ItemStoreError.unsupportedVersion(document.version)
         }
-        return document.items
     }
 
     func save(_ items: [DesktopItem]) throws {
@@ -28,7 +40,7 @@ struct ItemStore {
             at: fileURL.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        let document = ItemDocument(version: 1, items: items)
+        let document = ItemDocument(version: 3, items: items)
         let data = try Self.encoder.encode(document)
         try data.write(to: fileURL, options: .atomic)
     }

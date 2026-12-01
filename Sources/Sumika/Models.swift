@@ -3,6 +3,7 @@ import Foundation
 enum ItemKind: String, Codable, Equatable {
     case command
     case localHTML
+    case commandHTML
     case svgURL
 }
 
@@ -12,8 +13,9 @@ enum TextAlignmentSetting: String, Codable, Equatable {
     case right
 }
 
-/// 画面上の基準点。オフセットは、項目側の同じ基準点が画面の基準点からどれだけ離れているか。
-/// x は右が正、y は上が正（AppKit の画面座標）。
+/// 画面上の基準点。オフセットのプラスは、その基準から画面の内側へ入る向き。
+/// 左右の中央列では右が正。上辺では下が正、下辺では上が正。
+/// 左と右の基準では上が正。画面の中央では下が正。
 enum ScreenAnchor: String, Codable, Equatable, CaseIterable {
     case topLeft
     case top
@@ -24,6 +26,34 @@ enum ScreenAnchor: String, Codable, Equatable, CaseIterable {
     case bottomLeft
     case bottom
     case bottomRight
+
+    /// 保存値に掛けると、右が正の画面座標になる。
+    var inwardHorizontalSign: Double {
+        switch self {
+        case .topRight, .right, .bottomRight:
+            -1
+        default:
+            1
+        }
+    }
+
+    /// 保存値に掛けると、上が正の画面座標になる。
+    var inwardVerticalSign: Double {
+        switch self {
+        case .topLeft, .top, .topRight, .center:
+            -1
+        default:
+            1
+        }
+    }
+
+    var horizontalOffsetTitle: String {
+        inwardHorizontalSign < 0 ? "左へ" : "右へ"
+    }
+
+    var verticalOffsetTitle: String {
+        inwardVerticalSign < 0 ? "下へ" : "上へ"
+    }
 }
 
 struct DisplayPoint: Equatable {

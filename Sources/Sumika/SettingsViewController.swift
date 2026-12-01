@@ -20,6 +20,8 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
     private var anchorButtons: [ScreenAnchor: NSButton] = [:]
     private let offsetXField = NSTextField()
     private let offsetYField = NSTextField()
+    private let offsetXTitle = NSTextField(labelWithString: "右へ")
+    private let offsetYTitle = NSTextField(labelWithString: "上へ")
     private let widthField = NSTextField()
     private let heightField = NSTextField()
     private let statusLabel = NSTextField(labelWithString: "")
@@ -27,6 +29,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
     private var formStack: NSStackView?
     private let emptyLabel = NSTextField(wrappingLabelWithString: "項目がありません")
     private var contentRows: [ItemKind: [NSView]] = [:]
+    private var commandEntryRow: NSView?
     private var populating = false
     private var pendingSelection: UUID?
     private var editToolbarItem: NSToolbarItem?
@@ -104,13 +107,16 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
 
         configureFields()
         let commandNote = NSTextField(wrappingLabelWithString: "この文字列をシェルで実行します。結果は 65536 文字まで表示し、失敗した理由は「状態」に出します。")
+        let htmlCommandNote = NSTextField(wrappingLabelWithString: "この文字列をシェルで実行し、結果を HTML として表示します。結果は 65536 文字までで、失敗した理由は「状態」に出します。")
+        let commandEntry = labeled("コマンド", commandField)
+        commandEntryRow = commandEntry
         let commandRows = [
-            labeled("コマンド", commandField),
             noteRow(commandNote),
             labeled("フォント", fontButton),
             labeled("文字色", colorWell),
             labeled("揃え", alignmentControl),
         ]
+        let htmlCommandRows = [noteRow(htmlCommandNote)]
         let htmlRow = NSStackView()
         htmlRow.orientation = .horizontal
         htmlRow.spacing = 8
@@ -121,7 +127,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
             labeled("URL", urlField),
             labeledNumber("倍率", zoomField, unit: "%"),
         ]
-        contentRows = [.command: commandRows, .localHTML: htmlRows, .svgURL: svgRows]
+        contentRows = [.command: commandRows, .localHTML: htmlRows, .commandHTML: htmlCommandRows, .svgURL: svgRows]
 
         stack.addArrangedSubview(section("項目", [
             labeled("表示", enabledCheckbox),
@@ -129,12 +135,12 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
             labeled("種類", kindLabel),
             labeledNumber("更新間隔", intervalField, unit: "秒"),
         ]))
-        stack.addArrangedSubview(section("内容", commandRows + htmlRows + svgRows))
+        stack.addArrangedSubview(section("内容", [commandEntry] + commandRows + htmlCommandRows + htmlRows + svgRows))
         stack.addArrangedSubview(section("配置", [
             labeled("ディスプレイ", displayPopup),
             labeled("基準", anchorGrid()),
-            labeledNumber("右へ", offsetXField, unit: "pt"),
-            labeledNumber("上へ", offsetYField, unit: "pt"),
+            labeledNumber(offsetXTitle, offsetXField, unit: "pt"),
+            labeledNumber(offsetYTitle, offsetYField, unit: "pt"),
             labeledNumber("幅", widthField, unit: "pt"),
             labeledNumber("高さ", heightField, unit: "pt"),
         ]))
@@ -197,6 +203,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         for entry in [
             ("コマンド", #selector(SumikaController.addCommand(_:))),
             ("ローカルHTML", #selector(SumikaController.addHTML(_:))),
+            ("HTMLコマンド", #selector(SumikaController.addCommandHTML(_:))),
             ("SVG URL", #selector(SumikaController.addSVG(_:))),
         ] {
             let item = NSMenuItem(title: entry.0, action: entry.1, keyEquivalent: "")
@@ -404,6 +411,8 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         htmlField.stringValue = item.htmlPath ?? ""
         urlField.stringValue = item.remoteURL ?? ""
         zoomField.stringValue = numberString((item.zoom ?? 1) * 100)
+        offsetXTitle.stringValue = item.placement.anchor.horizontalOffsetTitle
+        offsetYTitle.stringValue = item.placement.anchor.verticalOffsetTitle
         offsetXField.stringValue = numberString(item.placement.offsetX)
         offsetYField.stringValue = numberString(item.placement.offsetY)
         widthField.stringValue = numberString(item.placement.width)
@@ -414,6 +423,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
             let hidden = kind != item.kind
             rows.forEach { $0.isHidden = hidden }
         }
+        commandEntryRow?.isHidden = item.kind != .command && item.kind != .commandHTML
         updateEmptyState()
         refreshStatus()
     }
@@ -584,13 +594,26 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
     }
 
     private func labeledNumber(_ title: String, _ field: NSTextField, unit: String) -> NSView {
+        labeledNumber(NSTextField(labelWithString: title), field, unit: unit)
+    }
+
+    private func labeledNumber(_ titleLabel: NSTextField, _ field: NSTextField, unit: String) -> NSView {
         let unitLabel = NSTextField(labelWithString: unit)
         unitLabel.textColor = .secondaryLabelColor
         let pair = NSStackView(views: [field, unitLabel])
         pair.orientation = .horizontal
         pair.alignment = .firstBaseline
         pair.spacing = 6
-        return labeled(title, pair)
+        titleLabel.alignment = .right
+        titleLabel.textColor = .secondaryLabelColor
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        pair.translatesAutoresizingMaskIntoConstraints = false
+        let row = NSStackView(views: [titleLabel, pair])
+        row.orientation = .horizontal
+        row.alignment = .firstBaseline
+        row.spacing = 12
+        titleLabel.widthAnchor.constraint(equalToConstant: 88).isActive = true
+        return row
     }
 
     private func noteRow(_ text: NSTextField) -> NSView {
@@ -661,6 +684,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         switch kind {
         case .command: "コマンド"
         case .localHTML: "ローカルHTML"
+        case .commandHTML: "HTMLコマンド"
         case .svgURL: "SVG URL"
         }
     }
@@ -721,6 +745,7 @@ private final class ItemSidebarCell: NSTableCellView {
         switch item.kind {
         case .command: symbolName = "terminal"
         case .localHTML: symbolName = "doc.richtext"
+        case .commandHTML: symbolName = "chevron.left.forwardslash.chevron.right"
         case .svgURL: symbolName = "photo"
         }
         imageView?.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)

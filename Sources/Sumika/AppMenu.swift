@@ -47,6 +47,7 @@ extension SumikaController {
         for entry in [
             ("コマンドを追加", #selector(addCommand(_:)), "n", NSEvent.ModifierFlags.command),
             ("ローカルHTMLを追加", #selector(addHTML(_:)), "n", [.command, .option]),
+            ("HTMLコマンドを追加", #selector(addCommandHTML(_:)), "n", [.command, .control]),
             ("SVG URLを追加", #selector(addSVG(_:)), "n", [.command, .shift]),
         ] as [(String, Selector, String, NSEvent.ModifierFlags)] {
             let entryItem = item(entry.0, entry.1, entry.2, entry.3)
@@ -73,6 +74,9 @@ extension SumikaController {
 
     private func itemMenu() -> NSMenu {
         let menu = NSMenu(title: "項目")
+        let refresh = item("今すぐ更新", #selector(refreshAll(_:)), "r", [.command])
+        refresh.target = self
+        menu.addItem(refresh)
         let edit = item("配置を編集", #selector(toggleEditing(_:)), "e", [.command])
         edit.target = self
         menu.addItem(edit)
