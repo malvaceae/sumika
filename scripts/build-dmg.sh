@@ -6,10 +6,9 @@ scripts/build-app.sh release
 
 APP="build/Sumika.app"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
-BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")
 OUT="build/distribution"
 STAGING="$OUT/dmg-root"
-DMG="$OUT/Sumika-$VERSION-$BUILD.dmg"
+DMG="$OUT/Sumika-$VERSION.dmg"
 
 rm -rf "$STAGING"
 mkdir -p "$STAGING"

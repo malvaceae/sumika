@@ -9,9 +9,14 @@
 
 ## インストール
 
-配布用の `.dmg` を開いて `Sumika.app` をApplicationsへドラッグします。
+1. [Releases](https://github.com/malvaceae/sumika/releases)から、最新の `Sumika-<バージョン>.dmg` をダウンロードします。
+2. `.dmg` を開いて `Sumika.app` をApplicationsへドラッグします。
+3. `Sumika.app` を開きます。
 
-アプリはDeveloper IDで署名・公証していません。初回はアプリを右クリックして「開く」を選ぶか、システム設定の「プライバシーとセキュリティ」で許可してください。
+アプリはDeveloper IDで署名・公証していないため、初回はmacOSに止められます。次の手順で開いてください。
+
+- macOS 15以降: 一度開こうとしてから、システム設定の「プライバシーとセキュリティ」を開いて「このまま開く」を押します。
+- macOS 14: Finderで `Sumika.app` を右クリックし、「開く」を選びます。
 
 ## 使い方
 
@@ -71,7 +76,7 @@ Xcode 16以降が必要です。Swift Packageとして `Package.swift` で管理
 scripts/test.sh                 # テスト
 scripts/build-app.sh            # build/Sumika.app (debug)
 scripts/build-app.sh release    # build/Sumika.app (release、Universal)
-scripts/build-dmg.sh            # build/distribution/Sumika-<version>-<build>.dmg
+scripts/build-dmg.sh            # build/distribution/Sumika-<version>.dmg
 ```
 
 `xcode-select` がCommand Line Toolsを指していても、スクリプトは `/Applications/Xcode.app` を使います。`swift test` などを直接実行するときは `xcode-select` でXcodeを選ぶか、環境変数の `DEVELOPER_DIR` にXcodeを指定してください。
