@@ -11,7 +11,7 @@ fi
 swift build "$@" --product Sumika
 BIN=$(swift build "$@" --show-bin-path)
 
-APP="build/Sumika.app"
+APP="build.noindex/Sumika.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/Sumika" "$APP/Contents/MacOS/Sumika"

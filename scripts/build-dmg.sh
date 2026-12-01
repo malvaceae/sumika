@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.."
 
 scripts/build-app.sh release
 
-APP="build/Sumika.app"
+APP="build.noindex/Sumika.app"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
-OUT="build/distribution"
+OUT="build.noindex/distribution"
 STAGING="$OUT/dmg-root"
 DMG="$OUT/Sumika-$VERSION.dmg"
 

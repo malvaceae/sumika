@@ -74,9 +74,9 @@ Xcode 16以降が必要です。Swift Packageとして `Package.swift` で管理
 
 ```sh
 scripts/test.sh                 # テスト
-scripts/build-app.sh            # build/Sumika.app (debug)
-scripts/build-app.sh release    # build/Sumika.app (release、Universal)
-scripts/build-dmg.sh            # build/distribution/Sumika-<version>.dmg
+scripts/build-app.sh            # build.noindex/Sumika.app (debug)
+scripts/build-app.sh release    # build.noindex/Sumika.app (release、Universal)
+scripts/build-dmg.sh            # build.noindex/distribution/Sumika-<version>.dmg
 ```
 
 `xcode-select` がCommand Line Toolsを指していても、スクリプトは `/Applications/Xcode.app` を使います。`swift test` などを直接実行するときは `xcode-select` でXcodeを選ぶか、環境変数の `DEVELOPER_DIR` にXcodeを指定してください。
