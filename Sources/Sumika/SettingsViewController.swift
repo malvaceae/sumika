@@ -358,7 +358,6 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         model.update(id) { item in
             item.placement.displayUUID = display.uuid
             item.placement.displayName = display.name
-            item.placement.legacyDisplayID = nil
         }
     }
 

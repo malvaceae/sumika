@@ -75,14 +75,12 @@ struct DisplayRect: Equatable {
 struct DisplaySnapshot: Equatable {
     var uuid: String
     var name: String
-    var cgDirectDisplayID: UInt32
     var frame: DisplayRect
 }
 
 struct Placement: Codable, Equatable {
     var displayUUID: String
     var displayName: String
-    var legacyDisplayID: UInt32?
     var anchor: ScreenAnchor
     var offsetX: Double
     var offsetY: Double
@@ -106,14 +104,4 @@ struct DesktopItem: Codable, Equatable, Identifiable {
     var htmlPath: String?
     var remoteURL: String?
     var zoom: Double?
-}
-
-enum DisplayIdentity {
-    static func pending(cgDisplayID: UInt32) -> String {
-        "pending:\(cgDisplayID)"
-    }
-
-    static func isPending(_ uuid: String) -> Bool {
-        uuid.hasPrefix("pending:")
-    }
 }

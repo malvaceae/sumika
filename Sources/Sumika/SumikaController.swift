@@ -114,9 +114,8 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
     func add(kind: ItemKind) -> UUID {
         let display = displays.first
         let placement = Placement(
-            displayUUID: display?.uuid ?? "pending:0",
+            displayUUID: display?.uuid ?? "",
             displayName: display?.name ?? "ディスプレイ",
-            legacyDisplayID: nil,
             anchor: .center,
             offsetX: 0,
             offsetY: 0,

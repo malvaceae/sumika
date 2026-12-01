@@ -19,16 +19,6 @@ struct ItemStore {
         switch document.version {
         case 3:
             return document.items
-        case 2:
-            let items = document.items.map(PlacementMath.migrateVersion2)
-            try save(items)
-            return items
-        case 1:
-            let items = document.items
-                .map(PlacementMath.migrateVersion1)
-                .map(PlacementMath.migrateVersion2)
-            try save(items)
-            return items
         default:
             throw ItemStoreError.unsupportedVersion(document.version)
         }

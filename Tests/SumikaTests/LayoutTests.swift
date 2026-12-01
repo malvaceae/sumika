@@ -9,25 +9,23 @@ struct LayoutTests {
         let center = Placement(
             displayUUID: "display",
             displayName: "メイン",
-            legacyDisplayID: nil,
             anchor: .center,
             offsetX: 0,
-            offsetY: 30,
-            width: 320,
-            height: 150
+            offsetY: 40,
+            width: 300,
+            height: 100
         )
         let topLeft = Placement(
             displayUUID: "display",
             displayName: "メイン",
-            legacyDisplayID: nil,
             anchor: .topLeft,
-            offsetX: -15,
-            offsetY: 30,
-            width: 640,
-            height: 300
+            offsetX: 20,
+            offsetY: 50,
+            width: 400,
+            height: 200
         )
-        expectRect(PlacementMath.frame(for: center, on: builtIn), DisplayRect(x: 560, y: 345, width: 320, height: 150))
-        expectRect(PlacementMath.frame(for: topLeft, on: builtIn), DisplayRect(x: -15, y: 570, width: 640, height: 300))
+        expectRect(PlacementMath.frame(for: center, on: builtIn), DisplayRect(x: 570, y: 360, width: 300, height: 100))
+        expectRect(PlacementMath.frame(for: topLeft, on: builtIn), DisplayRect(x: 20, y: 650, width: 400, height: 200))
     }
 
     @Test func placementRoundTrip() {
@@ -47,20 +45,19 @@ struct LayoutTests {
         let placement = Placement(
             displayUUID: "EXT",
             displayName: "外部",
-            legacyDisplayID: nil,
             anchor: .bottomRight,
-            offsetX: 5,
-            offsetY: 70,
+            offsetX: 10,
+            offsetY: 40,
             width: 400,
             height: 200
         )
         expectRect(
             PlacementMath.frame(for: placement, on: DisplayRect(x: 1440, y: 0, width: 1920, height: 1080)),
-            DisplayRect(x: 2955, y: 70, width: 400, height: 200)
+            DisplayRect(x: 2950, y: 40, width: 400, height: 200)
         )
         expectRect(
             PlacementMath.frame(for: placement, on: DisplayRect(x: 0, y: 0, width: 1920, height: 1080)),
-            DisplayRect(x: 1515, y: 70, width: 400, height: 200)
+            DisplayRect(x: 1510, y: 40, width: 400, height: 200)
         )
     }
 
@@ -71,7 +68,6 @@ struct LayoutTests {
             placement: Placement(
                 displayUUID: "built-in",
                 displayName: "メイン",
-                legacyDisplayID: nil,
                 anchor: .center,
                 offsetX: 0,
                 offsetY: 0,
@@ -80,15 +76,14 @@ struct LayoutTests {
             )
         )
         let waiting = sampleItem(
-            name: "ロゴ",
+            name: "画像",
             kind: .svgURL,
             placement: Placement(
-                displayUUID: "pending:9",
+                displayUUID: "EXT",
                 displayName: "外付け",
-                legacyDisplayID: 9,
                 anchor: .bottomRight,
-                offsetX: 5,
-                offsetY: 70,
+                offsetX: 10,
+                offsetY: 40,
                 width: 400,
                 height: 200
             )
@@ -96,14 +91,12 @@ struct LayoutTests {
         let result = DisplayLayout.layout(
             items: [connected, waiting],
             displays: [
-                DisplaySnapshot(uuid: "built-in", name: "メイン", cgDirectDisplayID: 1, frame: builtIn)
+                DisplaySnapshot(uuid: "built-in", name: "メイン", frame: builtIn)
             ]
         )
         #expect(result.items == [connected, waiting])
         #expect(result.frames[connected.id] != nil)
         #expect(result.frames[waiting.id] == nil)
-        #expect(result.items[1].placement.displayUUID == "pending:9")
-        #expect(result.items[1].placement.legacyDisplayID == 9)
     }
 
     @Test func reconnectRestoresFrameWithoutChangingOffsets() {
@@ -111,21 +104,20 @@ struct LayoutTests {
         let placement = Placement(
             displayUUID: uuid,
             displayName: "外付けディスプレイ",
-            legacyDisplayID: nil,
             anchor: .bottomRight,
-            offsetX: 5,
-            offsetY: 70,
+            offsetX: 10,
+            offsetY: 40,
             width: 400,
             height: 200
         )
         let item = DesktopItem(
             id: UUID(),
-            name: "ロゴ",
+            name: "画像",
             enabled: true,
             order: 0,
             kind: .svgURL,
             placement: placement,
-            remoteURL: "https://example.invalid/logo.svg",
+            remoteURL: "https://example.invalid/image.svg",
             zoom: 0.5
         )
         let disconnected = DisplayLayout.layout(items: [item], displays: [])
@@ -138,44 +130,34 @@ struct LayoutTests {
                 DisplaySnapshot(
                     uuid: uuid,
                     name: "外付けディスプレイ",
-                    cgDirectDisplayID: 8,
                     frame: DisplayRect(x: 0, y: 0, width: 1920, height: 1080)
                 )
             ]
         )
         #expect(restored.items.first?.placement == placement)
-        expectRect(restored.frames[item.id]!, DisplayRect(x: 1515, y: 70, width: 400, height: 200))
+        expectRect(restored.frames[item.id]!, DisplayRect(x: 1510, y: 40, width: 400, height: 200))
     }
 
-    @Test func pendingDisplayAdoptsUUIDWhenLegacyIDReturns() {
-        let placement = Placement(
-            displayUUID: "pending:4",
-            displayName: "外付け",
-            legacyDisplayID: 4,
-            anchor: .bottomRight,
-            offsetX: 5,
-            offsetY: 70,
-            width: 400,
-            height: 200
+    @Test func renamedDisplayUpdatesStoredName() {
+        let item = sampleItem(
+            name: "時計",
+            kind: .command,
+            placement: Placement(
+                displayUUID: "built-in",
+                displayName: "古い名前",
+                anchor: .center,
+                offsetX: 0,
+                offsetY: 0,
+                width: 200,
+                height: 80
+            )
         )
-        let item = sampleItem(name: "ロゴ", kind: .svgURL, placement: placement)
         let result = DisplayLayout.layout(
             items: [item],
-            displays: [
-                DisplaySnapshot(
-                    uuid: "NEW-UUID",
-                    name: "戻ったディスプレイ",
-                    cgDirectDisplayID: 4,
-                    frame: DisplayRect(x: 100, y: 0, width: 1920, height: 1080)
-                )
-            ]
+            displays: [DisplaySnapshot(uuid: "BUILT-IN", name: "メイン", frame: builtIn)]
         )
-        let updated = result.items[0]
-        #expect(updated.placement.displayUUID == "NEW-UUID")
-        #expect(updated.placement.displayName == "戻ったディスプレイ")
-        #expect(updated.placement.legacyDisplayID == nil)
-        #expect(updated.placement.anchor == .bottomRight)
-        #expect(updated.placement.offsetY == 70)
+        #expect(result.items[0].placement.displayUUID == "BUILT-IN")
+        #expect(result.items[0].placement.displayName == "メイン")
         #expect(result.frames[item.id] != nil)
     }
 

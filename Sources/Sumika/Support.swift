@@ -143,7 +143,6 @@ enum DisplayCatalog {
             return DisplaySnapshot(
                 uuid: uuid,
                 name: screen.localizedName,
-                cgDirectDisplayID: cgID,
                 frame: DisplayRect(screen.frame)
             )
         }

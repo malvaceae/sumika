@@ -56,40 +56,18 @@ enum PlacementMath {
         return DisplayRect(x: origin.x, y: origin.y, width: width, height: height)
     }
 
-    static func migrateVersion1(_ item: DesktopItem) -> DesktopItem {
-        var item = item
-        item.placement.offsetX *= item.placement.anchor.inwardHorizontalSign
-        switch item.placement.anchor {
-        case .topLeft, .top, .topRight:
-            item.placement.offsetY = -item.placement.offsetY
-        default:
-            break
-        }
-        return item
-    }
-
-    static func migrateVersion2(_ item: DesktopItem) -> DesktopItem {
-        var item = item
-        if item.placement.anchor == .center {
-            item.placement.offsetY = -item.placement.offsetY
-        }
-        return item
-    }
-
     static func placement(
         fitting frame: DisplayRect,
         anchor: ScreenAnchor,
         on screen: DisplayRect,
         displayUUID: String,
-        displayName: String,
-        legacyDisplayID: UInt32? = nil
+        displayName: String
     ) -> Placement {
         let screenPoint = anchorPoint(anchor, in: screen)
         let windowPoint = anchorPoint(anchor, in: frame)
         return Placement(
             displayUUID: displayUUID,
             displayName: displayName,
-            legacyDisplayID: legacyDisplayID,
             anchor: anchor,
             offsetX: (windowPoint.x - screenPoint.x) * anchor.inwardHorizontalSign,
             offsetY: (windowPoint.y - screenPoint.y) * anchor.inwardVerticalSign,
@@ -113,7 +91,6 @@ enum DisplayLayout {
                 if !sameDisplay(item.placement, display) {
                     item.placement.displayUUID = display.uuid
                     item.placement.displayName = display.name
-                    item.placement.legacyDisplayID = nil
                 }
                 frames[item.id] = PlacementMath.frame(for: item.placement, on: display.frame)
             }
@@ -123,18 +100,11 @@ enum DisplayLayout {
     }
 
     private static func match(_ placement: Placement, displays: [DisplaySnapshot]) -> DisplaySnapshot? {
-        if let exact = displays.first(where: { $0.uuid.compare(placement.displayUUID, options: .caseInsensitive) == .orderedSame }) {
-            return exact
-        }
-        guard DisplayIdentity.isPending(placement.displayUUID), let legacy = placement.legacyDisplayID else {
-            return nil
-        }
-        return displays.first { $0.cgDirectDisplayID == legacy }
+        displays.first { $0.uuid.compare(placement.displayUUID, options: .caseInsensitive) == .orderedSame }
     }
 
     private static func sameDisplay(_ placement: Placement, _ display: DisplaySnapshot) -> Bool {
-        placement.legacyDisplayID == nil
-            && placement.displayUUID.compare(display.uuid, options: .caseInsensitive) == .orderedSame
+        placement.displayUUID.compare(display.uuid, options: .caseInsensitive) == .orderedSame
             && placement.displayName == display.name
     }
 }
