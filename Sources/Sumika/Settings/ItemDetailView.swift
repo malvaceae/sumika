@@ -18,7 +18,7 @@ struct ItemDetailView: View {
                 Text("項目")
             } footer: {
                 if item.wrappedValue.refreshInterval == nil {
-                    Text("定期的に更新しない項目は、表示したときと「今すぐ更新」で読み込みます。")
+                    Text("表示したときと「今すぐ更新」でだけ読み込みます。")
                 }
             }
             ContentSection(content: item.content)

@@ -44,7 +44,7 @@ private struct CommandSection: View {
         } header: {
             Text("内容")
         } footer: {
-            Text("シェルで実行し、標準出力を表示します。表示は\(String(OutputLimit.characters))文字までで、失敗した理由は「状態」に出ます。")
+            Text("標準出力を\(String(OutputLimit.characters))文字まで表示します。")
         }
     }
 }
@@ -59,7 +59,7 @@ private struct HTMLCommandSection: View {
         } header: {
             Text("内容")
         } footer: {
-            Text("シェルで実行し、標準出力をHTMLとして表示します。表示は\(String(OutputLimit.characters))文字までで、失敗した理由は「状態」に出ます。")
+            Text("標準出力を\(String(OutputLimit.characters))文字までHTMLとして表示します。")
         }
     }
 }
