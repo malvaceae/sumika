@@ -88,6 +88,10 @@ final class ItemWindowController {
         refresh()
     }
 
+    func prepareForSleep() {
+        commands.stop()
+    }
+
     func close() {
         stopTimer()
         commands.stop()

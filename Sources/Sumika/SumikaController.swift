@@ -31,7 +31,9 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
     private var editMenuItem: NSMenuItem?
     private var loginMenuItem: NSMenuItem?
     private var screenObserver: NSObjectProtocol?
+    private var sleepObserver: NSObjectProtocol?
     private var wakeObserver: NSObjectProtocol?
+    private var keepAlive: NSObjectProtocol?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -75,7 +77,19 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
         ) { [weak self] _ in
             self?.syncWindows()
         }
-        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+        keepAlive = ProcessInfo.processInfo.beginActivity(
+            options: [.suddenTerminationDisabled, .automaticTerminationDisabled],
+            reason: "デスクトップに表示している"
+        )
+        let workspace = NSWorkspace.shared.notificationCenter
+        sleepObserver = workspace.addObserver(
+            forName: NSWorkspace.willSleepNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.windows.values.forEach { $0.prepareForSleep() }
+        }
+        wakeObserver = workspace.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,
             queue: .main

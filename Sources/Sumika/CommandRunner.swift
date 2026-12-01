@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 final class CommandRunner {
@@ -13,7 +14,7 @@ final class CommandRunner {
             cancelRequested = true
             let running = process
             state.unlock()
-            running?.terminate()
+            stopProcess(running)
             return
         }
         state.lock()
@@ -73,7 +74,14 @@ final class CommandRunner {
         cancelRequested = false
         let running = process
         state.unlock()
-        running?.terminate()
+        stopProcess(running)
+    }
+
+    private func stopProcess(_ process: Process?) {
+        guard let process, process.isRunning else { return }
+        let pid = process.processIdentifier
+        guard pid > 0 else { return }
+        kill(pid, SIGTERM)
     }
 
     private enum Finish {
@@ -87,8 +95,13 @@ final class CommandRunner {
         DispatchQueue.global(qos: .utility).async {
             let handle = pipe.fileHandleForReading
             while true {
-                let chunk = handle.availableData
-                if chunk.isEmpty { break }
+                let chunk: Data
+                do {
+                    guard let data = try handle.read(upToCount: 65_536), !data.isEmpty else { break }
+                    chunk = data
+                } catch {
+                    break
+                }
                 capture.append(chunk)
             }
             group.leave()
