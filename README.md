@@ -70,7 +70,7 @@ HTMLとSVGを表示する種類は、表示倍率を設定できます。
 
 ## ビルド
 
-Xcode 16以降が必要です。Swift Packageとして `Package.swift` で管理していて、Xcodeのプロジェクトファイルはありません。
+Xcode 16以降を入れて `xcode-select` でXcodeを選んでおいてください。SwiftUIのマクロの実装がXcodeにしか含まれないため、Command Line Toolsだけではビルドできません。Swift Packageとして `Package.swift` で管理していて、Xcodeのプロジェクトファイルはありません。
 
 ```sh
 scripts/test.sh                 # テスト
@@ -79,7 +79,7 @@ scripts/build-app.sh release    # build.noindex/Sumika.app (release、Universal)
 scripts/build-dmg.sh            # build.noindex/distribution/Sumika-<version>.dmg
 ```
 
-`xcode-select` がCommand Line Toolsを指していても、スクリプトは `/Applications/Xcode.app` を使います。`swift test` などを直接実行するときは `xcode-select` でXcodeを選ぶか、環境変数の `DEVELOPER_DIR` にXcodeを指定してください。
+Xcodeが選ばれていないと、スクリプトは止まります。`xcode-select` を切り替えずに使うときは、環境変数の `DEVELOPER_DIR` にXcodeを指定してください。
 
 ## 実装メモ
 

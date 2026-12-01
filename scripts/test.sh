@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-. scripts/developer-dir.sh
+. scripts/require-xcode.sh
 
 swift test "$@"

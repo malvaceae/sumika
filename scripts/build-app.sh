@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-. scripts/developer-dir.sh
+. scripts/require-xcode.sh
 
 if [ "${1:-}" = "release" ]; then
     set -- -c release --arch arm64 --arch x86_64
