@@ -1,18 +1,25 @@
 import SwiftUI
 
-struct SettingsView: View {
+struct SettingsSidebar: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        NavigationSplitView {
-            List(selection: $model.selectedItemID) {
-                ForEach(model.items) { item in
-                    ItemRow(item: item, displayLabel: model.displayLabel(for: item.placement))
-                        .tag(item.id)
-                }
+        List(selection: $model.selectedItemID) {
+            ForEach(model.items) { item in
+                ItemRow(item: item, displayLabel: model.displayLabel(for: item.placement))
+                    .tag(item.id)
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 320)
-        } detail: {
+        }
+        .listStyle(.sidebar)
+        .safeAreaPadding(.top, 8)
+    }
+}
+
+struct SettingsDetail: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        Group {
             if let id = model.selectedItemID, let item = model.item(id: id) {
                 ItemDetailView(model: model, snapshot: item)
                     .id(id)
@@ -22,27 +29,6 @@ struct SettingsView: View {
                     systemImage: "square.dashed",
                     description: Text("追加ボタンから、デスクトップに置く項目を追加します。")
                 )
-            }
-        }
-        .toolbar {
-            ToolbarItemGroup {
-                Menu {
-                    ForEach(ItemKind.allCases) { kind in
-                        Button(kind.title, systemImage: kind.symbolName) {
-                            model.addItem(kind: kind)
-                        }
-                    }
-                } label: {
-                    Label("追加", systemImage: "plus")
-                }
-                Button("削除", systemImage: "minus") {
-                    model.requestDeletion(of: model.selectedItemID)
-                }
-                .disabled(model.selectedItemID == nil)
-                Toggle(isOn: $model.isEditing) {
-                    Label("配置を編集", systemImage: "arrow.up.and.down.and.arrow.left.and.right")
-                }
-                .help(model.isEditing ? "配置の編集を終える" : "デスクトップ上で項目を動かす")
             }
         }
         .confirmationDialog(

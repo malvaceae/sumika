@@ -28,19 +28,23 @@ private struct CommandSection: View {
                 FontButton(font: $content.font)
             }
             ColorPicker("文字色", selection: $content.color.swiftUIColor, supportsOpacity: false)
-            Picker("揃え", selection: $content.alignment) {
-                ForEach(TextAlignmentSetting.allCases) { alignment in
-                    Image(systemName: alignment.symbolName)
-                        .accessibilityLabel(alignment.title)
-                        .tag(alignment)
+            LabeledContent("揃え") {
+                Picker("揃え", selection: $content.alignment) {
+                    ForEach(TextAlignmentSetting.allCases) { alignment in
+                        Image(systemName: alignment.symbolName)
+                            .accessibilityLabel(alignment.title)
+                            .help(alignment.title)
+                            .tag(alignment)
+                    }
                 }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .fixedSize()
             }
-            .pickerStyle(.segmented)
-            .fixedSize()
         } header: {
             Text("内容")
         } footer: {
-            Text("シェルで実行し、標準出力を表示します。表示は\(OutputLimit.characters)文字までで、失敗した理由は「状態」に出ます。")
+            Text("シェルで実行し、標準出力を表示します。表示は\(String(OutputLimit.characters))文字までで、失敗した理由は「状態」に出ます。")
         }
     }
 }
@@ -55,7 +59,7 @@ private struct HTMLCommandSection: View {
         } header: {
             Text("内容")
         } footer: {
-            Text("シェルで実行し、標準出力をHTMLとして表示します。表示は\(OutputLimit.characters)文字までで、失敗した理由は「状態」に出ます。")
+            Text("シェルで実行し、標準出力をHTMLとして表示します。表示は\(String(OutputLimit.characters))文字までで、失敗した理由は「状態」に出ます。")
         }
     }
 }
