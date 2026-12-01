@@ -76,3 +76,7 @@ scripts/build-dmg.sh            # build/distribution/Sumika-<version>-<build>.dm
 - 最低対応のmacOS 13は、ログイン項目に使う `SMAppService` の要件です。
 - HTMLとSVGの表示には `WKWebView` を使っています。
 - 普段は `LSUIElement` でメニューバー専用にし、設定ウィンドウを開いているあいだだけ通常のアプリとしてメニューを出します。
+
+## ライセンス
+
+[MIT License](LICENSE)
