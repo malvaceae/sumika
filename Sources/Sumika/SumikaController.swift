@@ -331,7 +331,7 @@ final class SumikaController: NSObject, NSApplicationDelegate, NSMenuDelegate, N
             loginMenuItem?.title = "ログイン時に開く"
         case .requiresApproval:
             loginMenuItem?.state = .mixed
-            loginMenuItem?.title = "ログイン時に開く（システム設定での承認が必要）"
+            loginMenuItem?.title = "ログイン時に開く (システム設定での承認が必要)"
         default:
             loginMenuItem?.state = .off
             loginMenuItem?.title = "ログイン時に開く"

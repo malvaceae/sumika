@@ -5,7 +5,6 @@ extension Notification.Name {
     static let sumikaOpenSettings = Notification.Name("app.sumika.Sumika.openSettings")
 }
 
-/// 設定ファイルを同時に書き換えるプロセスを一つに保つ。
 final class InstanceLock {
     private var handle: FileHandle?
 
@@ -38,7 +37,7 @@ enum CommandText {
         guard truncated || text.count > displayLimit else { return text }
         let take = min(displayLimit, text.count)
         let end = text.index(text.startIndex, offsetBy: take)
-        return String(text[..<end]) + "\n…（表示を切り詰めました）"
+        return String(text[..<end]) + "\n… (表示を切り詰めました)"
     }
 }
 
@@ -123,7 +122,6 @@ enum StatusFile {
             let data = try encoder.encode(statuses.sorted { $0.id.uuidString < $1.id.uuidString })
             try data.write(to: SupportPaths.status, options: .atomic)
         } catch {
-            // 状態ファイルは確認用。失敗しても表示は続ける。
         }
     }
 }

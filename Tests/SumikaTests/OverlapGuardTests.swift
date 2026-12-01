@@ -20,15 +20,15 @@ struct CommandTextTests {
     @Test func flaggedShortTextShowsTheCut() {
         let text = CommandText.limited("12:00", truncated: true)
         #expect(text.hasPrefix("12:00"))
-        #expect(text.hasSuffix("…（表示を切り詰めました）"))
+        #expect(text.hasSuffix("… (表示を切り詰めました)"))
     }
 
     @Test func longTextIsCut() {
         let text = String(repeating: "a", count: CommandText.displayLimit + 3)
         let limited = CommandText.limited(text)
         #expect(limited.hasPrefix(String(repeating: "a", count: CommandText.displayLimit)))
-        #expect(limited.hasSuffix("…（表示を切り詰めました）"))
-        #expect(limited.count == CommandText.displayLimit + "\n…（表示を切り詰めました）".count)
+        #expect(limited.hasSuffix("… (表示を切り詰めました)"))
+        #expect(limited.count == CommandText.displayLimit + "\n… (表示を切り詰めました)".count)
     }
 }
 
@@ -77,7 +77,7 @@ struct CommandRunnerTests {
             Issue.record("コマンドが失敗しました")
             return
         }
-        #expect(text.hasSuffix("…（表示を切り詰めました）"))
+        #expect(text.hasSuffix("… (表示を切り詰めました)"))
         #expect(text.hasPrefix(String(repeating: "x", count: 100)))
         #expect(text.count < 200_000)
     }

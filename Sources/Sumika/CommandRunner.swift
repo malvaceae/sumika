@@ -125,7 +125,7 @@ final class CommandRunner {
             return .report(.success(text))
         }
         let detail = errorText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let message = detail.isEmpty ? "終了コード \(process.terminationStatus)" : "終了コード \(process.terminationStatus): \(detail)"
+        let message = detail.isEmpty ? "終了コード\(process.terminationStatus)" : "終了コード\(process.terminationStatus): \(detail)"
         return .report(.failure(CommandError(message: String(message.prefix(500)))))
     }
 }

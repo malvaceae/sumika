@@ -1,6 +1,5 @@
 import Foundation
 
-/// 前回の処理が終わっていないあいだ、次の開始を受け付けない。
 final class OverlapGuard: @unchecked Sendable {
     private let lock = NSLock()
     private var running = false

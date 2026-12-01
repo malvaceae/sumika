@@ -106,8 +106,8 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         ])
 
         configureFields()
-        let commandNote = NSTextField(wrappingLabelWithString: "この文字列をシェルで実行します。結果は 65536 文字まで表示し、失敗した理由は「状態」に出します。")
-        let htmlCommandNote = NSTextField(wrappingLabelWithString: "この文字列をシェルで実行し、結果を HTML として表示します。結果は 65536 文字までで、失敗した理由は「状態」に出します。")
+        let commandNote = NSTextField(wrappingLabelWithString: "この文字列をシェルで実行します。結果は65536文字まで表示し、失敗した理由は「状態」に出します。")
+        let htmlCommandNote = NSTextField(wrappingLabelWithString: "この文字列をシェルで実行し、結果をHTMLとして表示します。結果は65536文字までで、失敗した理由は「状態」に出します。")
         let commandEntry = labeled("コマンド", commandField)
         commandEntryRow = commandEntry
         let commandRows = [

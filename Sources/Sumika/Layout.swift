@@ -56,7 +56,6 @@ enum PlacementMath {
         return DisplayRect(x: origin.x, y: origin.y, width: width, height: height)
     }
 
-    /// バージョン 1 のオフセットは、右と上が正だった。画面中央の縦はバージョン 2 まで上が正。
     static func migrateVersion1(_ item: DesktopItem) -> DesktopItem {
         var item = item
         item.placement.offsetX *= item.placement.anchor.inwardHorizontalSign
@@ -69,7 +68,6 @@ enum PlacementMath {
         return item
     }
 
-    /// バージョン 2 の画面中央は、上が正だった。
     static func migrateVersion2(_ item: DesktopItem) -> DesktopItem {
         var item = item
         if item.placement.anchor == .center {
@@ -107,9 +105,6 @@ struct LayoutResult: Equatable {
 }
 
 enum DisplayLayout {
-    /// 接続中のディスプレイに載る項目だけ frame を返す。
-    /// 見つからない項目の placement はそのまま残す。
-    /// `pending:` の表示先は、同じ CGDirectDisplayID が戻ったときに UUID へ付け替える。
     static func layout(items: [DesktopItem], displays: [DisplaySnapshot]) -> LayoutResult {
         var output: [DesktopItem] = []
         var frames: [UUID: DisplayRect] = [:]

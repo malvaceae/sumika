@@ -316,7 +316,7 @@ final class WebContentView: NSView, WKNavigationDelegate {
             remember(webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent()), token: token)
         case .svgURL:
             guard let url = webURL(from: item.remoteURL) else {
-                onFailure?("http または https の URL を指定してください")
+                onFailure?("httpまたはhttpsのURLを指定してください")
                 return
             }
             remember(webView.load(URLRequest(url: url)), token: token)

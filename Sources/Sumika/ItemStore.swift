@@ -7,7 +7,6 @@ struct ItemDocument: Codable, Equatable {
 
 struct StoreLoad: Equatable {
     var items: [DesktopItem]
-    /// 読めないファイルを別名で残し、空の設定で起動したときに入る。
     var notice: String?
 }
 
@@ -62,12 +61,12 @@ struct ItemStore {
             } catch {
                 return StoreLoad(
                     items: items,
-                    notice: "設定ファイルを \(backup.path) に退避しましたが、新しい設定ファイルを書けませんでした。\(error.localizedDescription)"
+                    notice: "設定ファイルを\(backup.path)に退避しましたが、新しい設定ファイルを書けませんでした。\(error.localizedDescription)"
                 )
             }
             return StoreLoad(
                 items: items,
-                notice: "設定ファイルを読めませんでした（\(reason)）。元のファイルは \(backup.path) に残し、項目なしで起動します。"
+                notice: "設定ファイルを読めませんでした (\(reason))。元のファイルは\(backup.path)に残し、項目なしで起動します。"
             )
         }
     }
@@ -104,7 +103,7 @@ enum ItemStoreError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedVersion(let version):
-            return "バージョン \(version) には対応していません"
+            return "バージョン\(version)には対応していません"
         }
     }
 }
