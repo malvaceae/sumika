@@ -9,7 +9,7 @@
 
 ## インストール
 
-1. [Releases](https://github.com/malvaceae/sumika/releases)から、最新の `Sumika-<バージョン>.dmg` をダウンロードします。
+1. [Releases](https://github.com/malvaceae/sumika/releases)から、最新の `sumika-v<バージョン>.dmg` をダウンロードします。
 2. `.dmg` を開いて `Sumika.app` をApplicationsへドラッグします。
 3. `Sumika.app` を開きます。
 
@@ -76,7 +76,7 @@ Xcode 16以降を入れて `xcode-select` でXcodeを選んでおいてくださ
 scripts/test.sh                 # テスト
 scripts/build-app.sh            # build.noindex/Sumika.app (debug)
 scripts/build-app.sh release    # build.noindex/Sumika.app (release、Universal)
-scripts/build-dmg.sh            # build.noindex/distribution/Sumika-<version>.dmg
+scripts/build-dmg.sh            # build.noindex/distribution/sumika-v<version>.dmg
 ```
 
 Xcodeが選ばれていないと、スクリプトは止まります。`xcode-select` を切り替えずに使うときは、環境変数の `DEVELOPER_DIR` にXcodeを指定してください。
